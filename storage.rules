@@ -54,7 +54,8 @@ service firebase.storage {
     match /avatares/{uid}/{arquivo} {
       allow get: if autenticado();
       allow list: if false;
-      allow create: if souDono(uid)
+      allow create: if resource == null
+        && souDono(uid)
         && arquivo.matches('^[A-Za-z0-9-]{36}[.]jpg$')
         && request.resource.contentType == 'image/jpeg'
         && request.resource.size > 0
@@ -67,7 +68,8 @@ service firebase.storage {
     match /midia/{chatId}/{uid}/{arquivo} {
       allow get: if participante(chatId);
       allow list: if false;
-      allow create: if souDono(uid)
+      allow create: if resource == null
+        && souDono(uid)
         && participante(chatId)
         && nomeAleatorio(arquivo)
         && tipoEPesoDeMidia();
