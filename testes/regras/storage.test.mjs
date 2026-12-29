@@ -109,6 +109,7 @@ test("só o dono apaga o próprio arquivo; ninguém lista a pasta", async () => 
 
 test("avatar: só JPEG pequeno, com nome aleatório, na pasta do próprio uid", async () => {
   await assertSucceeds(enviar("uidAna", `avatares/uidAna/${UUID}.jpg`, jpeg(), "image/jpeg"));
+  await assertFails(enviar("uidAna", `avatares/uidAna/${UUID}.jpg`, jpeg(), "image/jpeg")); // não pode sobrescrever avatar existente
   await assertFails(enviar("uidAna", `avatares/uidBruno/${UUID}.jpg`, jpeg(), "image/jpeg"));
   await assertFails(enviar("uidAna", `avatares/uidAna/${OUTRO_UUID}.png`, jpeg(), "image/png"));
   await assertFails(enviar("uidAna", `avatares/uidAna/${OUTRO_UUID}.jpg`, jpeg(2 * 1024 * 1024), "image/jpeg"));
