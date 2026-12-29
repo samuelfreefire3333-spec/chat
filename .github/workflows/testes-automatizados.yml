@@ -27,6 +27,7 @@ jobs:
           node-version: 22
       - name: Executar testes
         run: |
+          set -o pipefail
           mkdir -p test-results
           node --test --test-concurrency=1 testes/js/*.test.mjs 2>&1 | tee test-results/javascript.log
       - name: Guardar log
@@ -59,6 +60,7 @@ jobs:
       - name: Executar emuladores e testes
         working-directory: testes/regras
         run: |
+          set -o pipefail
           mkdir -p ../../test-results
           npm test 2>&1 | tee ../../test-results/firebase-rules.log
       - name: Guardar log
@@ -89,6 +91,7 @@ jobs:
       - name: Executar teste de fumaça
         working-directory: testes/navegador
         run: |
+          set -o pipefail
           mkdir -p ../../test-results
           npm test 2>&1 | tee ../../test-results/browser.log
       - name: Guardar log
