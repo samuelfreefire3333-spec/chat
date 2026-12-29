@@ -13,6 +13,7 @@ import { ref, uploadBytes, getBytes, deleteObject, listAll } from "firebase/stor
 const PROJETO = "demo-sinex-regras";
 const UUID = "0b9d3a1c-6f0e-4c3b-9f9a-1c2d3e4f5a6b";
 const OUTRO_UUID = "5d6e7f80-1a2b-4c3d-9e8f-7a6b5c4d3e2f";
+const UUID_CIFRADO = "7a8b9c10-2d3e-4f5a-8b7c-6d5e4f3a2b1c";
 const EXISTENTE = `midia/ana_bruno/uidAna/${OUTRO_UUID}`;
 
 let env;
@@ -94,7 +95,7 @@ test("limites de tamanho por tipo", async () => {
   await assertFails(enviar("uidAna", `midia/ana_bruno/uidAna/${UUID}`, jpeg(10 * 1024 * 1024), "image/jpeg"));
   await assertFails(enviar("uidAna", `midia/ana_bruno/uidAna/${UUID}`, new Uint8Array(0), "image/jpeg"));
   // Arquivo cifrado (conversa protegida): octet-stream até 16 MB.
-  await assertSucceeds(enviar("uidAna", `midia/ana_bruno/uidAna/${UUID}`, new Uint8Array(4096), "application/octet-stream"));
+  await assertSucceeds(enviar("uidAna", `midia/ana_bruno/uidAna/${UUID_CIFRADO}`, new Uint8Array(4096), "application/octet-stream"));
 });
 
 test("só o dono apaga o próprio arquivo; ninguém lista a pasta", async () => {
