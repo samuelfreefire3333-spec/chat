@@ -101,3 +101,28 @@ jobs:
           name: logs-browser
           path: test-results/browser.log
           if-no-files-found: ignore
+
+  dependency-audit:
+    name: Auditoria de dependências npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Executar npm audit nos pacotes de teste
+        run: |
+          mkdir -p test-results
+          (cd testes/regras && npm audit --json > ../../test-results/audit-regras.json) || true
+          (cd testes/navegador && npm audit --json > ../../test-results/audit-navegador.json) || true
+          node -e 'for (const f of ["test-results/audit-regras.json","test-results/audit-navegador.json"]) { try { const a=require("./"+f); console.log(f, JSON.stringify(a.metadata?.vulnerabilities || {})); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(" -",name,v.severity,"direct="+v.isDirect,"range="+v.range); } catch(e) { console.log(f,"não foi possível ler o relatório:",e.message); process.exitCode=1; } }'
+      - name: Guardar relatórios npm audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios-npm-audit
+          path: test-results/audit-*.json
+          if-no-files-found: error
