@@ -1,0 +1,100 @@
+name: Testes automatizados SINEX CHAT
+
+on:
+  push:
+    branches:
+      - sinex-access-check-2026-12-28
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sinex-chat-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  javascript:
+    name: Testes JavaScript (E2EE e mídia)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Executar testes
+        run: |
+          mkdir -p test-results
+          node --test --test-concurrency=1 testes/js/*.test.mjs 2>&1 | tee test-results/javascript.log
+      - name: Guardar log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-javascript
+          path: test-results/javascript.log
+          if-no-files-found: ignore
+
+  firebase-rules:
+    name: Regras Firestore e Storage
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Configurar Java para emuladores Firebase
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Instalar dependências
+        working-directory: testes/regras
+        run: npm ci
+      - name: Executar emuladores e testes
+        working-directory: testes/regras
+        run: |
+          mkdir -p ../../test-results
+          npm test 2>&1 | tee ../../test-results/firebase-rules.log
+      - name: Guardar log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-firebase-rules
+          path: test-results/firebase-rules.log
+          if-no-files-found: ignore
+
+  browser:
+    name: Testes de fumaça Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar dependências
+        working-directory: testes/navegador
+        run: npm ci
+      - name: Instalar Chromium e dependências do sistema
+        working-directory: testes/navegador
+        run: npx playwright install --with-deps chromium
+      - name: Executar teste de fumaça
+        working-directory: testes/navegador
+        run: |
+          mkdir -p ../../test-results
+          npm test 2>&1 | tee ../../test-results/browser.log
+      - name: Guardar log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-browser
+          path: test-results/browser.log
+          if-no-files-found: ignore
