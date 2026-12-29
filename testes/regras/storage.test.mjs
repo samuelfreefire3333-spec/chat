@@ -94,7 +94,7 @@ test("nome aleatório obrigatório; tipos perigosos recusados", async () => {
 test("limites de tamanho por tipo", async () => {
   await assertFails(enviar("uidAna", `midia/ana_bruno/uidAna/${UUID}`, jpeg(10 * 1024 * 1024), "image/jpeg"));
   await assertFails(enviar("uidAna", `midia/ana_bruno/uidAna/${UUID}`, new Uint8Array(0), "image/jpeg"));
-  // Arquivo cifrado (conversa protegida): octet-stream até 16 MB.
+  // Arquivo cifrado usa caminho próprio para não reutilizar o caminho dos uploads recusados acima.
   await assertSucceeds(enviar("uidAna", `midia/ana_bruno/uidAna/${UUID_CIFRADO}`, new Uint8Array(4096), "application/octet-stream"));
 });
 
